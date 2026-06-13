@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIレベルアップ・ナビ｜いまの自分を知って、つぎの一歩へ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f1e6;
+  --paper-deep:#efe7d5;
+  --ink:#33312c;
+  --ink-soft:#6b675c;
+  --shu:#d4502f;        /* 朱 */
+  --shu-deep:#b33d20;
+  --kon:#3f4c8c;        /* 紺 */
+  --kin:#c09a2c;        /* 金 */
+  --moegi:#7a9b4e;      /* 萌黄 */
+  --line:#d8cdb4;
+  --card:#fffdf7;
+  --shadow:0 2px 0 rgba(51,49,44,.08), 0 12px 32px -12px rgba(51,49,44,.18);
+  --disp:'Shippori Mincho B1', serif;
+  --body:'Zen Kaku Gothic New', sans-serif;
+  --dot:'DotGothic16', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--body);
+  color:var(--ink);
+  background:var(--paper);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 70% -10%, rgba(212,80,47,.07), transparent),
+    radial-gradient(ellipse 60% 40% at 10% 110%, rgba(63,76,140,.07), transparent);
+  min-height:100vh;
+  line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+/* 紙のノイズ */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.18 0 0 0 0 0.14 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:32px 20px 80px}
+
+/* ===== ヘッダー ===== */
+header{display:flex;align-items:baseline;gap:14px;margin-bottom:8px;flex-wrap:wrap}
+.logo{font-family:var(--disp);font-weight:800;font-size:clamp(26px,5.5vw,34px);letter-spacing:.04em}
+.logo .lv{font-family:var(--dot);color:var(--shu);font-size:.8em;letter-spacing:0}
+.tagline{color:var(--ink-soft);font-size:13px;letter-spacing:.12em}
+.hr-stitch{border:none;border-top:2px dashed var(--line);margin:14px 0 28px}
+
+/* ===== カード共通 ===== */
+.card{
+  background:var(--card);border:1.5px solid var(--line);border-radius:14px;
+  box-shadow:var(--shadow);padding:26px 24px;margin-bottom:22px;
+  animation:rise .5s cubic-bezier(.2,.8,.3,1) both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card h2{
+  font-family:var(--disp);font-weight:800;font-size:19px;letter-spacing:.05em;
+  display:flex;align-items:center;gap:10px;margin-bottom:14px;
+}
+.card h2::before{content:"";width:10px;height:10px;background:var(--shu);border-radius:2px;transform:rotate(45deg);flex:none}
+.muted{color:var(--ink-soft);font-size:14px}
+
+/* ===== ボタン ===== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-family:var(--body);font-weight:700;font-size:16px;letter-spacing:.06em;
+  color:#fffdf7;background:var(--shu);border:none;border-radius:999px;
+  padding:15px 34px;cursor:pointer;box-shadow:0 4px 0 var(--shu-deep);
+  transition:transform .12s, box-shadow .12s;text-decoration:none;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--shu-deep)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shu-deep)}
+.btn.sub{background:var(--card);color:var(--kon);border:1.5px solid var(--kon);box-shadow:0 4px 0 rgba(63,76,140,.35);font-size:14px;padding:12px 24px}
+.btn.sub:hover{box-shadow:0 6px 0 rgba(63,76,140,.35)}
+.btn.ghost{background:transparent;color:var(--ink-soft);box-shadow:none;border:1.5px dashed var(--line);font-size:13px;padding:10px 20px}
+.btn.ghost:hover{transform:none;color:var(--ink)}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+
+/* ===== ホーム ===== */
+.hero{text-align:center;padding:36px 24px}
+.hero-badge{
+  font-family:var(--dot);font-size:13px;color:var(--kon);
+  border:1.5px solid var(--kon);border-radius:999px;display:inline-block;
+  padding:3px 16px;margin-bottom:18px;background:rgba(63,76,140,.05);
+}
+.hero h1{font-family:var(--disp);font-weight:800;font-size:clamp(22px,5vw,28px);line-height:1.6;letter-spacing:.04em;margin-bottom:12px}
+.hero h1 em{font-style:normal;color:var(--shu);background:linear-gradient(transparent 68%, rgba(212,80,47,.18) 68%)}
+.hero p{color:var(--ink-soft);font-size:14px;margin-bottom:6px}
+.axes-pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:20px 0 26px}
+.axes-pills span{
+  font-size:12px;font-weight:500;color:var(--kon);background:rgba(63,76,140,.07);
+  border:1px solid rgba(63,76,140,.25);border-radius:999px;padding:4px 13px;letter-spacing:.05em;
+}
+
+/* ===== 履歴 ===== */
+.history-list{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.history-item{
+  display:flex;align-items:center;gap:14px;background:var(--paper-deep);
+  border-radius:10px;padding:12px 16px;border:1px solid var(--line);
+}
+.history-item .h-lv{font-family:var(--dot);font-size:18px;color:var(--shu);flex:none;width:54px}
+.history-item .h-date{font-size:12px;color:var(--ink-soft);flex:none;width:90px}
+.history-item .h-bar{flex:1;height:10px;background:#e4dac2;border-radius:99px;overflow:hidden}
+.history-item .h-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--kon),var(--shu));border-radius:99px}
+.history-item .h-score{font-weight:700;font-size:13px;flex:none}
+
+/* ===== クイズ ===== */
+.progress-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.axis-chip{
+  font-size:12px;font-weight:700;letter-spacing:.1em;color:#fffdf7;
+  background:var(--kon);border-radius:6px;padding:3px 12px;
+}
+.qcount{font-family:var(--dot);font-size:15px;color:var(--ink-soft)}
+.progress-track{height:8px;background:#e4dac2;border-radius:99px;overflow:hidden;margin-bottom:26px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--kon),var(--shu));border-radius:99px;transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.qtext{font-family:var(--disp);font-weight:800;font-size:clamp(18px,4.2vw,21px);line-height:1.7;margin-bottom:22px;letter-spacing:.02em}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{
+  text-align:left;font-family:var(--body);font-size:15px;line-height:1.7;
+  background:var(--card);border:1.5px solid var(--line);border-radius:12px;
+  padding:15px 18px 15px 50px;cursor:pointer;position:relative;
+  transition:border-color .15s, background .15s, transform .15s;color:var(--ink);
+}
+.opt::before{
+  content:attr(data-k);position:absolute;left:16px;top:50%;transform:translateY(-50%);
+  font-family:var(--dot);font-size:14px;color:var(--kon);
+  width:24px;height:24px;border:1.5px solid var(--line);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;background:var(--paper);
+}
+.opt:hover{border-color:var(--shu);background:#fff;transform:translateX(4px)}
+.opt.picked{border-color:var(--shu);background:rgba(212,80,47,.06)}
+.opt.picked::before{background:var(--shu);color:#fff;border-color:var(--shu)}
+.quiz-nav{display:flex;justify-content:space-between;margin-top:22px}
+.fade-q{animation:qin .3s ease both}
+@keyframes qin{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+
+/* ===== 結果 ===== */
+.lv-reveal{text-align:center;padding:38px 24px 30px;overflow:hidden}
+.lv-num{
+  font-family:var(--dot);font-size:clamp(52px,13vw,76px);line-height:1;color:var(--shu);
+  text-shadow:3px 3px 0 rgba(192,154,44,.35);
+  animation:stamp .55s cubic-bezier(.3,1.6,.4,1) .15s both;
+}
+@keyframes stamp{from{opacity:0;transform:scale(2.4) rotate(-8deg)}to{opacity:1;transform:scale(1) rotate(-2deg)}}
+.lv-title{font-family:var(--disp);font-weight:800;font-size:clamp(20px,5vw,26px);margin:10px 0 6px;letter-spacing:.08em;animation:rise .5s .4s both}
+.lv-desc{color:var(--ink-soft);font-size:14px;max-width:440px;margin:0 auto;animation:rise .5s .55s both}
+.score-line{margin-top:16px;font-size:14px;animation:rise .5s .65s both}
+.score-line b{font-family:var(--dot);font-size:22px;color:var(--kon)}
+.diff-up{color:var(--moegi);font-weight:700}
+.diff-down{color:var(--shu);font-weight:700}
+.lv-meter{display:flex;gap:6px;justify-content:center;margin-top:18px;animation:rise .5s .75s both}
+.lv-meter span{
+  font-family:var(--dot);font-size:12px;color:var(--ink-soft);
+  border:1.5px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--paper-deep);
+}
+.lv-meter span.on{background:var(--shu);color:#fff;border-color:var(--shu-deep)}
+
+.radar-box{display:flex;justify-content:center;margin:6px 0 4px}
+.radar-box svg{max-width:380px;width:100%;height:auto}
+.radar-poly{fill:rgba(212,80,47,.18);stroke:var(--shu);stroke-width:2.5;stroke-linejoin:round;
+  animation:polyin .9s cubic-bezier(.2,.8,.3,1) .2s both;transform-origin:center}
+@keyframes polyin{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+.radar-grid{fill:none;stroke:var(--line);stroke-width:1}
+.radar-spoke{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
+.radar-label{font-family:var(--body);font-size:12.5px;font-weight:700;fill:var(--ink)}
+.radar-score{font-family:var(--dot);font-size:11px;fill:var(--kon)}
+
+.axis-rows{display:flex;flex-direction:column;gap:14px}
+.axis-row .a-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.axis-row .a-name{font-weight:700;font-size:14px}
+.axis-row .a-tier{font-size:12px;font-weight:700;border-radius:6px;padding:1px 10px}
+.tier-0{color:var(--shu);background:rgba(212,80,47,.1)}
+.tier-1{color:var(--kin);background:rgba(192,154,44,.12)}
+.tier-2{color:var(--moegi);background:rgba(122,155,78,.12)}
+.a-bar{height:12px;background:#e4dac2;border-radius:99px;overflow:hidden}
+.a-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--kon),var(--shu));transition:width 1s cubic-bezier(.2,.8,.3,1)}
+
+.step-card{
+  background:var(--paper-deep);border:1.5px solid var(--line);border-radius:12px;
+  padding:18px 20px;margin-top:14px;
+}
+.step-card .s-axis{font-weight:700;color:var(--kon);font-size:15px;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.step-card .s-axis .pin{font-family:var(--dot);color:var(--shu);font-size:13px;border:1px solid var(--shu);border-radius:5px;padding:1px 7px;background:#fff}
+.step-card ol{padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.step-card ol li::marker{font-weight:700;color:var(--shu)}
+
+.prompt-box{
+  background:#2e2c33;color:#efe9da;border-radius:12px;padding:18px;
+  font-size:12.5px;line-height:1.75;white-space:pre-wrap;max-height:340px;overflow-y:auto;
+  font-family:ui-monospace,'SF Mono',Menlo,monospace;border:1.5px solid #4a4750;margin-top:12px;
+}
+.copy-ok{color:var(--moegi);font-weight:700;font-size:13px;margin-left:10px;opacity:0;transition:opacity .3s}
+.copy-ok.show{opacity:1}
+
+footer{text-align:center;color:var(--ink-soft);font-size:11.5px;margin-top:40px;letter-spacing:.08em}
+.hidden{display:none!important}
+
+/* ===== あいことば（販売時の鍵） ===== */
+#lock-screen{
+  position:fixed;inset:0;z-index:60;background:var(--paper);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 70% -10%, rgba(212,80,47,.08), transparent),
+    radial-gradient(ellipse 60% 40% at 10% 110%, rgba(63,76,140,.08), transparent);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+}
+.lock-card{
+  background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+  box-shadow:var(--shadow);padding:38px 28px;max-width:380px;width:100%;text-align:center;
+  animation:rise .5s cubic-bezier(.2,.8,.3,1) both;
+}
+.lock-emoji{font-size:40px;margin-bottom:8px}
+.lock-card h2{font-family:var(--disp);font-weight:800;font-size:20px;letter-spacing:.06em;margin-bottom:10px}
+.lock-card p{color:var(--ink-soft);font-size:13.5px;margin-bottom:20px;line-height:1.7}
+#lock-input{
+  width:100%;font-family:var(--body);font-size:16px;text-align:center;letter-spacing:.1em;
+  padding:13px 16px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);
+  color:var(--ink);margin-bottom:16px;outline:none;transition:border-color .15s;
+}
+#lock-input:focus{border-color:var(--shu)}
+.lock-card .btn{width:100%}
+.lock-err{color:var(--shu);font-weight:700;font-size:13px;margin-top:14px;min-height:18px;margin-bottom:0}
+@media (max-width:480px){
+  .card{padding:20px 16px}
+  .history-item .h-date{width:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ あいことば（販売時だけON） ============ -->
+<div id="lock-screen" class="hidden">
+  <div class="lock-card">
+    <div class="lock-emoji">🔑</div>
+    <h2>あいことばを入力してください</h2>
+    <p>ご購入時にお伝えした「あいことば」を入力すると、診断をはじめられます。</p>
+    <input id="lock-input" type="password" placeholder="あいことば" autocomplete="off"
+           onkeydown="if(event.key==='Enter')tryUnlock()">
+    <button class="btn" onclick="tryUnlock()">はじめる ▶</button>
+    <p id="lock-err" class="lock-err"></p>
+  </div>
+</div>
+
+<div class="wrap">
+
+<header>
+  <div class="logo">AI<span class="lv">Lv.</span>アップ・ナビ</div>
+  <div class="tagline">いまの自分を知って、つぎの一歩へ。</div>
+</header>
+<hr class="hr-stitch">
+
+<!-- ============ ホーム ============ -->
+<section id="screen-home">
+  <div class="card hero">
+    <div class="hero-badge">SELF CHECK ・ 20 QUESTIONS ・ 3 MIN</div>
+    <h1>「活用できてない気がする」を、<br><em>数字と次の一歩</em>に変えよう。</h1>
+    <p>20の質問に正直に答えるだけ。いまのAI活用レベルと、</p>
+    <p>あなた専用のレベルアップ作戦がわかります。</p>
+    <div class="axes-pills">
+      <span>対話力</span><span>ツール活用</span><span>仕組み化</span><span>情報収集</span><span>実践応用</span>
+    </div>
+    <button class="btn" onclick="startQuiz()">診断をはじめる ▶</button>
+  </div>
+
+  <div class="card" id="history-card" style="animation-delay:.12s">
+    <h2>これまでの記録</h2>
+    <div id="history-area"><p class="muted">まだ記録がありません。初回の診断が、あなたの「Lv.1の記録」になります。</p></div>
+  </div>
+
+  <div class="card" style="animation-delay:.2s">
+    <h2>このアプリの使い方</h2>
+    <p class="muted" style="font-size:13.5px">
+      ① 月に1回くらいのペースで診断する → ② 結果の「リサーチ指示文」をコピーしてClaude Codeに貼る → ③ 最新のAI活用法が“あなた向けに翻訳されて”届く → ④ 1つ試して、また診断。<br>
+      この繰り返しで、レベルは確実に上がっていきます。
+    </p>
+  </div>
+</section>
+
+<!-- ============ クイズ ============ -->
+<section id="screen-quiz" class="hidden">
+  <div class="progress-head">
+    <span class="axis-chip" id="q-axis"></span>
+    <span class="qcount" id="q-count"></span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="q-progress" style="width:0%"></div></div>
+  <div class="card" id="q-card">
+    <div class="fade-q" id="q-body">
+      <div class="qtext" id="q-text"></div>
+      <div class="opts" id="q-opts"></div>
+    </div>
+    <div class="quiz-nav">
+      <button class="btn ghost" id="q-back" onclick="prevQ()">◀ もどる</button>
+      <button class="btn ghost" onclick="quitQuiz()">中断する</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 結果 ============ -->
+<section id="screen-result" class="hidden">
+  <div class="card lv-reveal">
+    <div class="lv-num" id="r-lvnum"></div>
+    <div class="lv-title" id="r-lvtitle"></div>
+    <p class="lv-desc" id="r-lvdesc"></p>
+    <div class="score-line">総合スコア <b id="r-total"></b> / 60 <span id="r-diff"></span></div>
+    <div class="lv-meter" id="r-meter"></div>
+  </div>
+
+  <div class="card" style="animation-delay:.15s">
+    <h2>5つの力のバランス</h2>
+    <div class="radar-box" id="r-radar"></div>
+    <div class="axis-rows" id="r-axes"></div>
+  </div>
+
+  <div class="card" style="animation-delay:.25s">
+    <h2>あなたの伸びしろ作戦</h2>
+    <p class="muted" style="font-size:13px">いちばん伸びしろが大きい2つの力に、今日からできる一歩を用意しました。</p>
+    <div id="r-steps"></div>
+  </div>
+
+  <div class="card" style="animation-delay:.35s">
+    <h2>Claude Codeに貼る、あなた専用リサーチ指示文</h2>
+    <p class="muted" style="font-size:13px">
+      これをコピーしてClaude Codeに貼るだけで、<b>世の中の最新AI活用法をリサーチして、いまのあなたのレベルに合わせて翻訳・提案</b>してくれます。月1回がおすすめ。
+    </p>
+    <div class="prompt-box" id="r-prompt"></div>
+    <div class="btn-row" style="justify-content:flex-start">
+      <button class="btn sub" onclick="copyPrompt(this)">📋 指示文をコピー</button>
+      <span class="copy-ok" id="copy-ok">コピーしました！</span>
+    </div>
+  </div>
+
+  <div class="card" style="animation-delay:.45s">
+    <h2>記録を残す</h2>
+    <p class="muted" style="font-size:13px">結果はこのアプリに自動保存済み。Obsidianにも残したい場合はMarkdownで書き出せます。</p>
+    <div class="btn-row" style="justify-content:flex-start">
+      <button class="btn sub" onclick="exportMd()">📝 Obsidian用に書き出す（.md）</button>
+      <button class="btn ghost" onclick="goHome()">ホームにもどる</button>
+    </div>
+  </div>
+</section>
+
+<footer>AIレベルアップ・ナビ — あなたのペースで、確実に。</footer>
+</div>
+
+<script>
+/* ===================================================================
+   ▼▼▼ 販売時の「あいことば」設定（ここだけ変えればOK） ▼▼▼
+   ・自分用に使うとき   → "" （空のまま）。鍵なし＝今まで通り誰でも開ける
+   ・販売して鍵をかけるとき → "" の中に好きな合言葉を入れる
+        例）  const UNLOCK_PASSWORD = "fukurou2026";
+      買った人にだけ合言葉を伝える。入力した人だけが使える。
+      流出が心配になったら、合言葉を別のものに変えるだけでリセットできる。
+   =================================================================== */
+const UNLOCK_PASSWORD = "";
+/* ▲▲▲ ここまで ▲▲▲ */
+
+const UNLOCK_KEY = "ailevelnavi_unlocked_v1";
+function checkLock(){
+  if(!UNLOCK_PASSWORD) return;                                   // 鍵なし
+  if(localStorage.getItem(UNLOCK_KEY) === UNLOCK_PASSWORD) return; // 解除済み
+  document.getElementById("lock-screen").classList.remove("hidden");
+  setTimeout(()=>document.getElementById("lock-input").focus(), 200);
+}
+function tryUnlock(){
+  const v = document.getElementById("lock-input").value.trim();
+  if(v === UNLOCK_PASSWORD){
+    localStorage.setItem(UNLOCK_KEY, UNLOCK_PASSWORD);
+    document.getElementById("lock-screen").classList.add("hidden");
+  }else{
+    document.getElementById("lock-err").textContent = "あいことばが違うようです。もう一度お試しください。";
+  }
+}
+
+/* ================= データ ================= */
+const AXES = [
+  {key:"talk",  name:"対話力",     long:"対話力（AIへの伝え方）"},
+  {key:"tool",  name:"ツール活用", long:"ツール活用（Claude Code / Codexの機能）"},
+  {key:"auto",  name:"仕組み化",   long:"仕組み化・自動化（Obsidian連携など）"},
+  {key:"info",  name:"情報収集",   long:"情報収集（最新情報のキャッチアップ）"},
+  {key:"apply", name:"実践応用",   long:"実践応用（仕事の成果につなげる力）"},
+];
+
+const QUESTIONS = [
+  /* ---- 軸0 対話力 ---- */
+  {axis:0, text:"AIに仕事を頼むとき、どう伝えていますか？", opts:[
+    "思いついたことを、そのまま一文で送る",
+    "やってほしいことを箇条書きにして送る",
+    "背景・目的・完成イメージも一緒に伝える",
+    "条件や出力形式まで指定して、足りなければAIから質問させる"]},
+  {axis:0, text:"AIの答えがイマイチだったとき、どうしますか？", opts:[
+    "あきらめて自分でやる",
+    "同じ質問をもう一回送ってみる",
+    "「ここをこう直して」と具体的に追加で伝える",
+    "何が伝わっていなかったか考えて、指示の出し方自体を変える"]},
+  {axis:0, text:"大きめの作業を頼むとき、どう進めますか？", opts:[
+    "ぜんぶ一気に「やっといて」と任せる",
+    "なんとなく途中で区切って頼む",
+    "手順を分けて、段階ごとに確認しながら進める",
+    "先にAIに計画を立てさせて、納得してから実行させる"]},
+  {axis:0, text:"「プロンプト（指示文）」との付き合い方は？", opts:[
+    "正直よくわからない・苦手",
+    "ネットで見つけたものをコピペで使う",
+    "コピペしたものを自分用に書き換えて使う",
+    "自分で作ってテンプレ化し、使い回している"]},
+  /* ---- 軸1 ツール活用 ---- */
+  {axis:1, text:"Claude Code（やCodex）で使ったことがあるのは？", opts:[
+    "ふつうの会話・質問だけ",
+    "ファイルを読ませたり、書かせたりする",
+    "スラッシュコマンドやスキルを使っている",
+    "自分（とAI）でスキルやコマンドを作って使っている"]},
+  {axis:1, text:"CLAUDE.md（AIに自分のことを覚えさせる説明書ファイル）は？", opts:[
+    "何それ？はじめて聞いた",
+    "聞いたことはあるけど、使っていない",
+    "作ってある（自動生成や、誰かに作ってもらったもの）",
+    "自分で育てていて、ときどき書き直している"]},
+  {axis:1, text:"AIに作ってもらったアプリやツールは？", opts:[
+    "まだない",
+    "1〜2個、作ってもらったことがある",
+    "いくつかあって、実際に使い続けているものがある",
+    "作ったツールを改良しながら、仕事の中心で使っている"]},
+  {axis:1, text:"複数のAI（Claude・ChatGPT・Geminiなど）の使い分けは？", opts:[
+    "ほぼ1つしか使っていない",
+    "複数使うけど、なんとなく気分で選んでいる",
+    "「これはこっちが得意」と意識して使い分けている",
+    "連携させて流れ作業（片方の出力をもう片方へ）を組んでいる"]},
+  /* ---- 軸2 仕組み化 ---- */
+  {axis:2, text:"毎回やる定型作業（投稿作成・集計・整理など）は？", opts:[
+    "ぜんぶ手作業でやっている",
+    "毎回AIに、同じようなお願い文を打っている",
+    "テンプレやスキルにして、ひと言で呼び出せる",
+    "定期実行や自動化で、頼まなくても回る仕組みがある"]},
+  {axis:2, text:"Obsidianなどのメモ・知識とAIの連携は？", opts:[
+    "メモとAIは別々に使っている",
+    "メモの内容をコピペしてAIに渡している",
+    "AIが直接メモを読み書きできるようにしている",
+    "AIがメモを整理・更新までしてくれる仕組みがある"]},
+  {axis:2, text:"自分の事業や好みについて、AIへの説明は？", opts:[
+    "毎回ゼロから説明している",
+    "過去のチャットを探して、その続きでやる",
+    "よく使う説明はファイルやメモリに保存してある",
+    "AIが覚えていて、ほぼ説明不要になっている"]},
+  {axis:2, text:"AIに長い作業を「任せて待つ」使い方（エージェント）は？", opts:[
+    "やったことがない・よく知らない",
+    "試したことはあるけど、うまくいかなかった",
+    "調べ物やレポート作成などで任せている",
+    "複数の作業を並行で任せて、成果物だけ受け取っている"]},
+  /* ---- 軸3 情報収集 ---- */
+  {axis:3, text:"AIの新機能や新しい使い方の情報は？", opts:[
+    "特に追っていない",
+    "SNSでたまたま流れてきたら見る",
+    "決まった人・媒体をフォローして定期的に見ている",
+    "AI自身に最新情報をリサーチ・要約させている"]},
+  {axis:3, text:"「もっといい方法があるかも」と思ったとき、どうしますか？", opts:[
+    "思うだけで、調べ方がわからない",
+    "とりあえず検索してみる",
+    "AIに「もっといい方法ない？」と相談する",
+    "AIに今のやり方を見せて、改善案をリサーチ・提案させる"]},
+  {axis:3, text:"新しい機能やツールを知ったとき、どうしますか？", opts:[
+    "「すごいな」で終わることが多い",
+    "ブックマークするけど、試さないことが多い",
+    "とりあえず1回は触ってみる",
+    "自分の仕事に当てはめて試して、合えば定着させる"]},
+  {axis:3, text:"すごい人のAI活用事例を見たとき、どう感じますか？", opts:[
+    "自分とは関係ない世界だと感じる",
+    "真似したいけど、何から始めればいいかわからない",
+    "一部だけ取り入れてみることがある",
+    "「自分の場合はこうだな」と置き換えて取り込める"]},
+  /* ---- 軸4 実践応用 ---- */
+  {axis:4, text:"AIを使う時間は、仕事の成果につながっていますか？", opts:[
+    "触ってはいるけど、成果はまだ実感がない",
+    "ときどき助かることがある",
+    "明らかに時短・品質アップになっている",
+    "AIなしでは回らないくらい、成果に直結している"]},
+  {axis:4, text:"AIに任せている仕事の範囲は？", opts:[
+    "文章の手直しなど、小さなことだけ",
+    "下書きやアイデア出し",
+    "リサーチから作成まで、一連の流れ",
+    "企画・分析・改善のサイクルごと任せて、自分は判断に集中"]},
+  {axis:4, text:"自分の苦手分野（指示出し・要件整理など）への対処は？", opts:[
+    "苦手なまま、なんとなく避けている",
+    "がんばって自力でやっている",
+    "AIに苦手な部分を手伝ってもらっている",
+    "苦手を補うテンプレや仕組みを、AIと一緒に作ってある"]},
+  {axis:4, text:"AI活用の振り返りはしていますか？", opts:[
+    "したことがない",
+    "たまに「うまくいったな」と思う程度",
+    "うまくいった使い方をメモ・保存している",
+    "定期的に振り返って、使い方をアップデートしている"]},
+];
+
+const LEVELS = [
+  {min:0,  num:1, title:"めばえの冒険者",
+   desc:"AIの世界の扉を開いたところ。ここからの伸びしろは無限大です。まずは「伝え方の型」をひとつ覚えるだけで、見える景色が変わります。"},
+  {min:12, num:2, title:"かけだしの相棒使い",
+   desc:"AIと一緒に働きはじめています。次は「毎回説明しなくていい仕組み」をつくると、一気にラクになります。"},
+  {min:24, num:3, title:"いっぱしの使い手",
+   desc:"平均をしっかり超えた活用レベル。ここからは「自分専用の仕組み化」で、すごい人たちの背中が見えてきます。"},
+  {min:36, num:4, title:"仕組み化の達人",
+   desc:"AIが仕事の中心で回っています。最新情報の取り込みと、複数エージェントの活用で、賢者の領域へ。"},
+  {min:48, num:5, title:"AI賢者",
+   desc:"もう「活用できていない」なんて言わせません。あなたの使い方そのものが、誰かのお手本になるレベルです。"},
+];
+
+const ADVICE = [
+  [ /* 対話力 */
+    "次の頼みごとから「なぜ・なんのために・どうなったら嬉しいか」を一文ずつ足してみる。この3点セットだけで結果が激変します。",
+    "指示の最後に「足りない情報があれば、始める前に私に質問して」と付ける。指示が苦手でも、AIのほうから補ってくれます。",
+    "うまくいった指示文は、Obsidianに「プロンプト貯金」ノートを作って貼っておく。次から探さずに使い回せます。",
+  ],
+  [ /* ツール活用 */
+    "Claude Codeに『CLAUDE.mdを作りたい。私の事業と好みを質問しながらまとめて』と頼む。毎回の説明が不要になる第一歩です。",
+    "よく頼む作業を1つ選んで『これをスキル（スラッシュコマンド）にして』とClaude Codeに頼む。作るのはAI、使うのは自分。",
+    "『私の使い方を見て、Claude Codeでまだ使っていない便利機能を5つ教えて』と聞いてみる。機能は調べるより、聞くのが早いです。",
+  ],
+  [ /* 仕組み化 */
+    "週1でやっている手作業を1つ選び、『この作業を自動化したい。いちばん簡単な方法を提案して』とClaude Codeに相談する。",
+    "ObsidianのVaultをClaude Codeから読めるようにして、『私のメモを読んで、今週やるべきことを整理して』を試してみる。",
+    "「同じ説明を2回したら保存」をマイルールに。AIに『今の話、覚えておいて』と言うだけでOK。",
+  ],
+  [ /* 情報収集 */
+    "このアプリの「リサーチ指示文」を月1でClaude Codeに貼る。最新情報が、自分向けに翻訳されて届きます。",
+    "新機能やすごい事例を見たら『これは私の仕事だとどう使える？』とAIに聞くクセをつける。翻訳はAIの仕事です。",
+    "調べ方がわからないときは、調べ方ごと任せる：『◯◯について、私が知っておくべきことを調べてまとめて』。",
+  ],
+  [ /* 実践応用 */
+    "いま一番時間を取られている仕事を1つ書き出して、『この作業のどこをAIに任せられる？』とClaude Codeに分解してもらう。",
+    "「下書きはAI、判断は自分」の分業を意識する。ぜんぶ任せようとせず、判断だけ残すと成果が出やすいです。",
+    "うまくいった活用は、週1回3行だけObsidianにメモ。その振り返りが、次のレベルアップの材料になります。",
+  ],
+];
+
+const TIERS = [
+  {max:4,  label:"のびしろ", cls:"tier-0"},
+  {max:8,  label:"いいかんじ", cls:"tier-1"},
+  {max:12, label:"とくい", cls:"tier-2"},
+];
+
+const STORE_KEY = "ailevelnavi_history_v1";
+
+/* ================= 状態 ================= */
+let answers = [];   // 各質問 0-3
+let qIndex = 0;
+let lastResult = null;
+
+/* ================= 画面制御 ================= */
+const $ = id => document.getElementById(id);
+function show(name){
+  ["home","quiz","result"].forEach(s=>$("screen-"+s).classList.toggle("hidden", s!==name));
+  window.scrollTo({top:0});
+}
+function goHome(){ renderHistory(); show("home"); }
+
+/* ================= 履歴 ================= */
+function loadHistory(){
+  try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }catch(e){ return []; }
+}
+function saveHistory(list){ localStorage.setItem(STORE_KEY, JSON.stringify(list)); }
+
+function renderHistory(){
+  const list = loadHistory();
+  const area = $("history-area");
+  if(!list.length){
+    area.innerHTML = '<p class="muted">まだ記録がありません。初回の診断が、あなたの「Lv.1の記録」になります。</p>';
+    return;
+  }
+  const rows = list.slice(-8).reverse().map(r=>`
+    <div class="history-item">
+      <span class="h-lv">Lv.${r.level}</span>
+      <span class="h-date">${r.date}</span>
+      <div class="h-bar"><i style="width:${Math.round(r.total/60*100)}%"></i></div>
+      <span class="h-score">${r.total}点</span>
+    </div>`).join("");
+  area.innerHTML = `<div class="history-list">${rows}</div>`;
+}
+
+/* ================= クイズ ================= */
+function startQuiz(){
+  answers = new Array(QUESTIONS.length).fill(null);
+  qIndex = 0;
+  renderQ();
+  show("quiz");
+}
+function quitQuiz(){
+  if(confirm("診断を中断してホームに戻りますか？（回答は消えます）")) goHome();
+}
+function renderQ(){
+  const q = QUESTIONS[qIndex];
+  $("q-axis").textContent = AXES[q.axis].name;
+  $("q-count").textContent = `Q.${qIndex+1} / ${QUESTIONS.length}`;
+  $("q-progress").style.width = `${(qIndex)/QUESTIONS.length*100}%`;
+  $("q-text").textContent = q.text;
+  const keys = ["A","B","C","D"];
+  $("q-opts").innerHTML = q.opts.map((o,i)=>`
+    <button class="opt ${answers[qIndex]===i?'picked':''}" data-k="${keys[i]}" onclick="pickOpt(${i})">${o}</button>
+  `).join("");
+  $("q-back").style.visibility = qIndex===0 ? "hidden":"visible";
+  const body = $("q-body");
+  body.classList.remove("fade-q"); void body.offsetWidth; body.classList.add("fade-q");
+}
+function pickOpt(i){
+  answers[qIndex] = i;
+  document.querySelectorAll(".opt").forEach((el,j)=>el.classList.toggle("picked", j===i));
+  setTimeout(()=>{
+    if(qIndex < QUESTIONS.length-1){ qIndex++; renderQ(); }
+    else finishQuiz();
+  }, 260);
+}
+function prevQ(){ if(qIndex>0){ qIndex--; renderQ(); } }
+
+/* ================= 結果計算 ================= */
+function finishQuiz(){
+  const axisScores = [0,0,0,0,0];
+  QUESTIONS.forEach((q,i)=>{ axisScores[q.axis] += (answers[i] ?? 0); });
+  const total = axisScores.reduce((a,b)=>a+b,0);
+  const level = [...LEVELS].reverse().find(l=>total>=l.min);
+  const now = new Date();
+  const date = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,"0")}/${String(now.getDate()).padStart(2,"0")}`;
+
+  const history = loadHistory();
+  const prev = history.length ? history[history.length-1] : null;
+  lastResult = {date, total, level:level.num, scores:axisScores};
+  history.push(lastResult);
+  saveHistory(history);
+
+  renderResult(level, total, axisScores, prev);
+  show("result");
+}
+
+function tierOf(s){ return TIERS.find(t=>s<=t.max); }
+
+function renderResult(level, total, scores, prev){
+  $("r-lvnum").textContent = "Lv." + level.num;
+  $("r-lvtitle").textContent = level.title;
+  $("r-lvdesc").textContent = level.desc;
+  $("r-total").textContent = total;
+
+  let diffHtml = "";
+  if(prev){
+    const d = total - prev.total;
+    if(d>0) diffHtml = `<span class="diff-up">▲ 前回（${prev.date}）から +${d}点！</span>`;
+    else if(d<0) diffHtml = `<span class="diff-down">▼ 前回から ${d}点。波がある時期もOK。</span>`;
+    else diffHtml = `<span class="muted">前回と同じスコア。継続は力。</span>`;
+  }
+  $("r-diff").innerHTML = diffHtml;
+
+  $("r-meter").innerHTML = [1,2,3,4,5].map(n=>
+    `<span class="${n<=level.num?'on':''}">Lv.${n}</span>`).join("");
+
+  /* レーダーチャート */
+  $("r-radar").innerHTML = buildRadar(scores);
+
+  /* 軸ごとのバー */
+  $("r-axes").innerHTML = AXES.map((a,i)=>{
+    const t = tierOf(scores[i]);
+    return `<div class="axis-row">
+      <div class="a-head">
+        <span class="a-name">${a.long}</span>
+        <span class="a-tier ${t.cls}">${t.label} ${scores[i]}/12</span>
+      </div>
+      <div class="a-bar"><i style="width:0%" data-w="${scores[i]/12*100}"></i></div>
+    </div>`;
+  }).join("");
+  requestAnimationFrame(()=>setTimeout(()=>{
+    document.querySelectorAll(".a-bar i").forEach(el=>el.style.width = el.dataset.w+"%");
+  },150));
+
+  /* 伸びしろ2軸 */
+  const ranked = scores.map((s,i)=>({s,i})).sort((a,b)=>a.s-b.s).slice(0,2);
+  $("r-steps").innerHTML = ranked.map((r,n)=>`
+    <div class="step-card">
+      <div class="s-axis"><span class="pin">作戦${n+1}</span>${AXES[r.i].long}を伸ばす</div>
+      <ol>${ADVICE[r.i].map(a=>`<li>${a}</li>`).join("")}</ol>
+    </div>`).join("");
+
+  /* リサーチ指示文 */
+  $("r-prompt").textContent = buildPrompt(level, total, scores, ranked);
+}
+
+/* ================= レーダー ================= */
+function buildRadar(scores){
+  const cx=190, cy=160, R=110, N=5;
+  const pt = (i,r)=>{
+    const ang = -Math.PI/2 + i*2*Math.PI/N;
+    return [cx + r*Math.cos(ang), cy + r*Math.sin(ang)];
+  };
+  const ring = f => Array.from({length:N},(_,i)=>pt(i,R*f).map(v=>v.toFixed(1)).join(",")).join(" ");
+  const poly = scores.map((s,i)=>pt(i, R*Math.max(s,0.4)/12).map(v=>v.toFixed(1)).join(",")).join(" ");
+  const spokes = Array.from({length:N},(_,i)=>{
+    const [x,y]=pt(i,R);
+    return `<line class="radar-spoke" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+  }).join("");
+  const labels = AXES.map((a,i)=>{
+    const [x,y]=pt(i,R+26);
+    const anchor = Math.abs(x-cx)<10 ? "middle" : (x>cx?"start":"end");
+    return `<text class="radar-label" x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="${anchor}">${a.name}</text>
+            <text class="radar-score" x="${x.toFixed(1)}" y="${(y+20).toFixed(1)}" text-anchor="${anchor}">${scores[i]}/12</text>`;
+  }).join("");
+  return `<svg viewBox="0 0 380 330" xmlns="http://www.w3.org/2000/svg">
+    ${[0.33,0.66,1].map(f=>`<polygon class="radar-grid" points="${ring(f)}"/>`).join("")}
+    ${spokes}
+    <polygon class="radar-poly" points="${poly}"/>
+    ${labels}
+  </svg>`;
+}
+
+/* ================= プロンプト生成 ================= */
+function buildPrompt(level, total, scores, ranked){
+  const weak = ranked.map(r=>AXES[r.i].long).join("、");
+  const nextLv = Math.min(level.num+1, 5);
+  return `あなたは私専属のAI活用コーチです。以下は私の「AI活用レベル診断」の結果です。
+
+## 私のプロフィール
+- Claude Code と Codex を、Obsidian と連携させて使っている
+- エンジニアではない（コードは書けない・書かない）
+- 個人でビジネスをしている（SNS発信・コンテンツ販売など）
+- 専門用語が多いと手が止まるタイプ
+
+## 診断結果（${lastResult.date}）
+- 総合レベル: Lv.${level.num}「${level.title}」（${total}/60点）
+- 対話力（AIへの伝え方）: ${scores[0]}/12
+- ツール活用（Claude Code / Codexの機能）: ${scores[1]}/12
+- 仕組み化・自動化（Obsidian連携など）: ${scores[2]}/12
+- 情報収集（最新情報のキャッチアップ）: ${scores[3]}/12
+- 実践応用（仕事の成果につなげる力）: ${scores[4]}/12
+- 特に伸ばしたい力: ${weak}
+
+## お願いしたいこと
+1. 最新のAI活用ベストプラクティス（Claude Code・Codex・Obsidian連携・エージェント活用・自動化など）をWebでリサーチしてください
+2. その中から「今の私のレベルで、今日から使えるもの」を3つ選んで、専門用語を使わずに説明してください
+3. それぞれ「私の場合の具体的な使い方」に置き換えて、最初の一歩の手順（コピペでできるレベル）を教えてください
+4. 特に「${weak}」を伸ばせるものを優先してください
+5. 最後に「次のレベル（Lv.${nextLv}）に上がるために、今月やるべきこと」を1つだけ提案してください
+
+## 注意
+- 難しい言葉はかみ砕いてください
+- 「すごいけど私には無理そう」なものは除外し、「これならできそう」と思える粒度でお願いします
+- 私が今のやり方を続けるべきか、変えるべきかも正直に教えてください`;
+}
+
+/* ================= コピー & 書き出し ================= */
+function copyPrompt(btn){
+  const text = $("r-prompt").textContent;
+  const done = ()=>{
+    const ok = $("copy-ok");
+    ok.classList.add("show");
+    setTimeout(()=>ok.classList.remove("show"), 2200);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done){
+  const ta = document.createElement("textarea");
+  ta.value = text; document.body.appendChild(ta);
+  ta.select(); document.execCommand("copy");
+  document.body.removeChild(ta); done();
+}
+
+function exportMd(){
+  if(!lastResult) return;
+  const r = lastResult;
+  const level = LEVELS.find(l=>l.num===r.level);
+  const ranked = r.scores.map((s,i)=>({s,i})).sort((a,b)=>a.s-b.s).slice(0,2);
+  const md = `# AI活用レベル診断 ${r.date}
+
+## 結果
+- **総合レベル**: Lv.${r.level}「${level.title}」
+- **総合スコア**: ${r.total} / 60
+
+## 5つの力
+| 力 | スコア | 状態 |
+|---|---|---|
+${AXES.map((a,i)=>`| ${a.long} | ${r.scores[i]}/12 | ${tierOf(r.scores[i]).label} |`).join("\n")}
+
+## 今月の伸びしろ作戦
+${ranked.map((rk,n)=>`### 作戦${n+1}：${AXES[rk.i].long}
+${ADVICE[rk.i].map(a=>`- ${a}`).join("\n")}`).join("\n\n")}
+
+## メモ（試したこと・気づき）
+-
+
+---
+#AI活用診断 #レベルアップ
+`;
+  const blob = new Blob([md], {type:"text/markdown"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `AI活用診断_${r.date.replaceAll("/","-")}.md`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ================= 初期化 ================= */
+checkLock();
+renderHistory();
+</script>
+</body>
+</html>
